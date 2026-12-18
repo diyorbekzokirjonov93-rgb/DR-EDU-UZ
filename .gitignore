@@ -1,0 +1,12 @@
+node_modules/
+generated/
+dist/
+dist-server/
+coverage/
+.env
+.env.*
+!.env.example
+*.log
+playwright-report/
+test-results/
+.dr-postgres-data/

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="DR.EDU.UZ">
+  <defs><linearGradient id="dr-blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#3B82F6"/><stop offset="1" stop-color="#1D4ED8"/></linearGradient></defs>
+  <rect width="64" height="64" rx="17" fill="#080B12"/>
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="url(#dr-blue)"/>
+  <path d="M13 15h11a17 17 0 0 1 0 34H13V15Zm25 34V15h8a9.5 9.5 0 0 1 0 19H38m8 0 10 15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

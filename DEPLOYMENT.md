@@ -1,0 +1,3 @@
+# Deployment
+
+Deployment configuration is not yet provided. Build with `npm run build`; serve the Vite `dist` assets from a production web server/CDN and run the compiled API in a managed Node environment behind HTTPS. Apply `npm run db:deploy` as a controlled release step. Set `NODE_ENV=production`, `APP_ORIGIN`, and `DATABASE_URL` through the deployment environment. Configure TLS PostgreSQL networking, backups, health checks, logs/alerts, process supervision, and a shared rate limiter. The API can start from the server build, but deployment wiring and hosting configuration still need implementation; see phase status in `ROADMAP.md`.
