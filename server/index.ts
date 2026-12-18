@@ -51,6 +51,7 @@ declare global {
 }
 
 app.disable('x-powered-by');
+if (production) app.set('trust proxy', 1);
 
 app.use(
   helmet({
@@ -1945,7 +1946,7 @@ app.use(
 );
 
 if (process.env.NODE_ENV !== 'test') {
-  app.listen(port, () => {
+  app.listen(port, '0.0.0.0', () => {
     console.log(`DR API listening on port ${port}`);
   });
 }

@@ -1,3 +1,4 @@
+import { apiUrl } from './apiUrl';
 export type User = { id: string; email: string; displayName: string; role: 'LEARNER' | 'ADMIN'; profile: { interfaceLanguage: 'uz' | 'en' | 'ru'; theme: 'dark' | 'light'; dailyStudyMinutes: number } | null };
 export type LocalizedText = { uz: string; en: string; ru: string };
 export type LearningDomain = 'LANGUAGE' | 'PROGRAMMING' | 'DESIGN' | 'LAB';
@@ -15,7 +16,7 @@ export type LiveQuizSnapshot = {
 };
 
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(path, { ...options, credentials: 'include', headers: { 'Content-Type': 'application/json', ...options?.headers } });
+  const response = await fetch(apiUrl(path), { ...options, credentials: 'include', headers: { 'Content-Type': 'application/json', ...options?.headers } });
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new Error(payload.error || 'Request failed');
   return payload as T;
