@@ -1,3 +1,4 @@
+
 {
   "name": "dr-platform",
   "version": "0.1.0",
@@ -7,7 +8,7 @@
     "dev": "concurrently -k \"npm:dev:web\" \"npm:dev:api\"",
     "dev:web": "vite --host 0.0.0.0",
     "dev:api": "tsx watch server/index.ts",
-    "build": "tsc -b && tsc -p tsconfig.server.json && vite build",
+    "build": "tsc -b && tsc -p tsconfig.server.json && node --input-type=module -e \"import { cpSync, mkdirSync } from 'node:fs'; mkdirSync('dist-server/generated',{recursive:true}); cpSync('generated/client','dist-server/generated/client',{recursive:true})\" && vite build",
     "start": "node dist-server/server/index.js",
     "db:generate": "node --env-file=server/.env ./node_modules/prisma/build/index.js generate",
     "db:migrate": "node --env-file=server/.env ./node_modules/prisma/build/index.js migrate dev",
@@ -46,7 +47,6 @@
     "@vitejs/plugin-react": "^5.1.1",
     "concurrently": "^9.2.1",
     "jsdom": "^27.2.0",
-    "prisma": "^6.19.0",
     "rollup": "npm:@rollup/wasm-node@^4.71.1",
     "tsx": "^4.20.6",
     "typescript": "^5.9.3",
