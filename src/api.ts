@@ -15,10 +15,33 @@ export type LiveQuizSnapshot = {
   myAnswer: { optionIndex: number; correct?: boolean; points?: number } | null;
 };
 
+export class ApiError extends Error {
+  readonly status: number;
+  readonly requestId?: string;
+
+  constructor(message: string, status: number, requestId?: string) {
+    super(message);
+    this.status = status;
+    this.requestId = requestId;
+    this.name = 'ApiError';
+  }
+}
+
 async function request<T>(path: string, options?: RequestInit): Promise<T> {
-  const response = await fetch(apiUrl(path), { ...options, credentials: 'include', headers: { 'Content-Type': 'application/json', ...options?.headers } });
+  let response: Response;
+  try {
+    response = await fetch(apiUrl(path), { ...options, credentials: 'include', headers: { 'Content-Type': 'application/json', ...options?.headers } });
+  } catch (error) {
+    if (error instanceof TypeError && !options?.signal?.aborted) throw new ApiError('Unable to reach the API service.', 0);
+    throw error;
+  }
   const payload = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(payload.error || 'Request failed');
+  if (!response.ok) {
+    const payloadRequestId = typeof payload.requestId === 'string' ? payload.requestId : undefined;
+    const headerRequestId = response.headers.get('X-Request-Id') ?? undefined;
+    const requestId = [payloadRequestId, headerRequestId].find((value) => value && /^[\da-f-]{36}$/i.test(value));
+    throw new ApiError(payload.error || 'Request failed', response.status, requestId);
+  }
   return payload as T;
 }
 

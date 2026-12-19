@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import type { AddressInfo } from 'node:net';
 import { app, loginSchema, prisma, registrationSchema, safeEqual } from './index.js';
 
@@ -36,6 +36,35 @@ describe('Phase 1 API foundation', () => {
     const response = await fetch(`${origin}/api/health`, { headers: { origin: 'https://unexpected.example' } });
     expect(response.status).toBe(403);
     expect(await response.json()).toEqual({ error: 'Origin not allowed' });
+  });
+
+  it('returns a safe request reference and logs only sanitized database error details', async () => {
+    const privateMessage = 'private connection detail must not be logged';
+    const databaseError = Object.assign(new Error(privateMessage), { code: 'P1000' });
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const query = vi.spyOn(prisma.user, 'findUnique').mockRejectedValueOnce(databaseError);
+
+    try {
+      const response = await fetch(`${origin}/api/auth/login`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email: 'probe@example.invalid', password: 'synthetic-test-password' })
+      });
+      const payload = await response.json() as { error: string; requestId: string };
+      const requestId = response.headers.get('x-request-id');
+
+      expect(response.status).toBe(500);
+      expect(requestId).toMatch(/^[\da-f-]{36}$/i);
+      expect(payload.requestId).toBe(requestId);
+      expect(log).toHaveBeenCalledOnce();
+      expect(JSON.stringify(log.mock.calls)).toContain('P1000');
+      expect(JSON.stringify(log.mock.calls)).toContain(requestId);
+      expect(JSON.stringify(log.mock.calls)).not.toContain(privateMessage);
+      expect(JSON.stringify(payload)).not.toContain(privateMessage);
+    } finally {
+      query.mockRestore();
+      log.mockRestore();
+    }
   });
 
   it('validates account data and normalizes email before persistence', () => {

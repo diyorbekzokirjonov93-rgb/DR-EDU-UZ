@@ -7,7 +7,7 @@ import helmet from 'helmet';
 import { rateLimit } from 'express-rate-limit';
 import { PrismaClient, type User } from '../generated/client/index.js';
 import bcrypt from 'bcryptjs';
-import { createHash, randomBytes, randomInt, timingSafeEqual } from 'node:crypto';
+import { createHash, randomBytes, randomInt, randomUUID, timingSafeEqual } from 'node:crypto';
 import { z } from 'zod';
 import { buildCertificatePdf } from './certificatePdf.js';
 
@@ -46,12 +46,19 @@ declare global {
   namespace Express {
     interface Request {
       user?: User;
+      requestId: string;
     }
   }
 }
 
 app.disable('x-powered-by');
 if (production) app.set('trust proxy', 1);
+
+app.use((req, res, next) => {
+  req.requestId = randomUUID();
+  res.setHeader('X-Request-Id', req.requestId);
+  next();
+});
 
 app.use(
   helmet({
@@ -76,17 +83,10 @@ app.use((req, res, next) => {
   const requestOrigin = req.headers.origin;
 
   if (requestOrigin && !allowedOrigins.has(requestOrigin)) {
-    if (!production) {
-      console.warn(
-        '[DR API] origin_rejected',
-        JSON.stringify({
-          method: req.method,
-          path: req.path,
-          receivedOrigin: requestOrigin,
-          allowedOrigins: [...allowedOrigins]
-        })
-      );
-    }
+    console.warn(
+      '[DR API] origin_rejected',
+      JSON.stringify({ requestId: req.requestId, method: req.method, path: req.path, receivedOrigin: requestOrigin })
+    );
 
     return res.status(403).json({ error: 'Origin not allowed' });
   }
@@ -1933,6 +1933,7 @@ app.use(
     console.error(
       '[DR API] request_failed',
       JSON.stringify({
+        requestId: req.requestId,
         method: req.method,
         path: req.path,
         ...details
@@ -1940,7 +1941,8 @@ app.use(
     );
 
     res.status(500).json({
-      error: 'An unexpected server error occurred.'
+      error: 'An unexpected server error occurred.',
+      requestId: req.requestId
     });
   }
 );

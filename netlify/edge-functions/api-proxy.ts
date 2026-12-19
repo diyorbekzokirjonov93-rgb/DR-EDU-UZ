@@ -39,9 +39,10 @@ export default async function proxyApi(
       headers: responseHeaders
     });
   } catch {
+    const requestId = crypto.randomUUID();
     return Response.json(
-      { error: 'The API service is temporarily unavailable.' },
-      { status: 502, headers: { 'Cache-Control': 'no-store' } }
+      { error: 'The API service is temporarily unavailable.', requestId },
+      { status: 502, headers: { 'Cache-Control': 'no-store', 'X-Request-Id': requestId } }
     );
   }
 }

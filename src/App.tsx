@@ -2,7 +2,7 @@ import { apiUrl } from './apiUrl';
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { ArrowRight, BarChart3, BookOpen, BrainCircuit, Check, ChevronDown, Code2, Compass, Download, Gamepad2, GraduationCap, Languages, Library, LogOut, Menu, Moon, PanelLeftClose, Settings, Sparkles, Sun, Target, Trophy, UserRound, X, Clock3, Award } from 'lucide-react';
-import { api, type LearningCourse, type LearningDomain, type LearningLesson, type LocalizedText, type User } from './api';
+import { api, ApiError, type LearningCourse, type LearningDomain, type LearningLesson, type LocalizedText, type User } from './api';
 import { useLocale } from './i18n/LocaleProvider';
 import { LiveQuizModule } from './LiveQuiz';
 import { TopicMock } from './TopicMock';
@@ -53,6 +53,7 @@ function AuthPage({ mode, onAuth }: { mode: 'login' | 'register'; onAuth: (user:
       if (message.includes('incorrect')) setError(t('invalidCredentials'));
       else if (message.includes('already exists')) setError(t('emailExists'));
       else if (message.includes('valid email') || message.includes('12 characters') || message.includes('name,')) setError(t('required'));
+      else if (err instanceof ApiError && err.requestId) setError(`${t('error')} · Ref ${err.requestId}`);
       else setError(t('error'));
     } finally { setBusy(false); }
   };
