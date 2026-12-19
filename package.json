@@ -10,7 +10,7 @@
     "dev": "concurrently -k \"npm:dev:web\" \"npm:dev:api\"",
     "dev:web": "vite --host 0.0.0.0",
     "dev:api": "tsx watch server/index.ts",
-    "build": "tsc -b && tsc -p tsconfig.server.json && node --input-type=module -e \"import { cpSync, mkdirSync } from 'node:fs'; mkdirSync('dist-server/generated',{recursive:true}); cpSync('generated/client','dist-server/generated/client',{recursive:true})\" && vite build",
+    "build": "npm run db:generate && tsc -b && tsc -p tsconfig.server.json && node --input-type=module -e \"import { cpSync, mkdirSync } from 'node:fs'; mkdirSync('dist-server/generated',{recursive:true}); cpSync('generated/client','dist-server/generated/client',{recursive:true})\" && vite build",
     "start": "node dist-server/server/index.js",
     "db:generate": "node --env-file-if-exists=server/.env ./node_modules/prisma/build/index.js generate",
     "db:migrate": "node --env-file-if-exists=server/.env ./node_modules/prisma/build/index.js migrate dev",
